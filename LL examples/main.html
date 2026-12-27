@@ -1,0 +1,95 @@
+
+<style>
+.main{
+	height:100%;}
+
+.main iframe{
+	border:none;
+	width:100%;
+	height:100%;}
+
+.main object{
+	border:none;
+	width:100%;
+	height:100%;}
+
+.columns{
+	display: flex;
+	flex-direction:row;
+	height:100%;}
+
+.columns div{
+	background-color: #f1f1f1;
+	width:100%;
+  	margin: 0px;
+  	padding: 0px;
+  	font-size: 30px;}
+
+.rows{
+	display: flex;
+	flex-direction:column;
+	height:100%;}
+
+.rows div{
+	background-color: #f1f11f;
+	width:auto;
+  	margin: 10px;
+  	padding: 0px;
+  	font-size: 15px;
+	flex:1;}
+
+.sidebar{
+	position:sticky;
+	top:0;
+	align-self: flex-start;
+	flex: 0 0 300px;}
+
+</style>
+
+<div class = "main">
+	<div class="columns">
+		<div class = "sidebar">
+			Sidebar
+			<div class = "rows">
+				sidebar items
+				<div>
+					three
+				</div>
+				<div>
+					three
+				</div>
+				<div>
+					three
+				</div>
+			</div>
+		</div>
+		<div class = "rows">
+			Report
+			<div class = "columns">
+				<div class = "rows" style="height:min-content">
+					<div>
+	
+<iframe src="./assets/l1.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+					
+					</div>
+					<div>
+						<iframe src="./assets/l2.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+
+					</div>
+					<div>
+						<iframe src="./assets/l3.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+
+					</div>
+				</div>
+				<div>
+					Put a figure here
+				</div>
+			</div>
+			<div class = "columns">
+				<div class = "rows" style="height:min-content">
+					
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
