@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<meta charset="utf-8">
+
+<link href='https://fonts.googleapis.com/css?family=Roboto Condensed' rel='stylesheet'>
+
+<style>
+body{font-family: Roboto Condensed, sans-serif;}
+
+.main{
+	height:100%;
+	padding-top:50px;
+	margin:auto;
+	max-width:1400px;}
+
+.main iframe{
+	border:none;
+	width:100%;
+	height:100%;}
+
+.main img{
+	width:100%;
+	margin:10px;
+	max-width:700px;
+	max-height:700px;
+	align-self: center;}
+
+.main object{
+	border:none;
+	width:100%;
+	height:100%;}
+
+.main p{
+	font-size:18px;}
+
+.columns{
+	display: flex;
+	flex-direction:row;
+	height:100%;}
+
+.columns div{
+	width:100%;
+  	margin: 5px;
+  	padding: 0px;
+  	font-size: 30px;}
+
+.rows{
+	display: flex;
+	flex-direction:column;
+	height:100%;}
+
+.rows div{
+	width:auto;
+  	margin: 5 5 5 0px;
+  	padding: 0px;
+  	font-size: 20px;}
+
+.sidebar{
+	position:sticky;
+	top:0;
+	align-self: flex-start;
+	flex: 0 0 200px;}
+
+.header{
+	margin:0px;
+	padding:0px;
+  	background:#cccccc;
+	height:61px;
+	width:100%;}
+
+center{
+	margin: 0px 20px 0px 0px;
+	padding:19px;
+  	background:#bfbfbf;
+}
+
+select{
+
+  font-size:20px;
+  border-radius:0px;
+  display:inline-block;
+  overflow:hidden;
+  background:#cccccc;
+  border:1px solid #cccccc;
+  width:160px;
+  height:40px;
+  border:0px;
+  outline:none;}
+
+button{
+  font-size:17px;
+  border-radius:5px;
+  display:inline-block;
+  overflow:hidden;
+  background:#cccccc;
+  border:0px;
+  outline:none;
+  margin:5px;
+  cursor: pointer;
+  transition: all 0.1s ease-in-out;}
+
+button:hover {
+  background-color: #f0f0f0;
+}
+
+button.pressed {
+  background: #59c14a;
+}
+
+.report_section{
+	background:#feefd3;
+	border:1px red;
+	width:80%;
+	height:min-content;
+	margin-top:40px;
+	margin-left:auto;
+	margin-right:auto;
+	display:none}
+
+.report_section.pressed{
+	display:block
+}
+
+a{
+	color: inherit;
+	text-decoration: none;}
+a:hover {
+  background-color: #f0f0f0;
+}
+
+</style>
+
+<body style="margin:0px;">
+<head>
+	<script data-require="d3@4.0.0" data-semver="4.0.0" src="https://d3js.org/d3.v4.min.js"></script>
+	<script src = "rolling_average.js"></script>
+	
+
+	<div class="header">
+		<div style="width:50%;min-width:200px;">
+			<div class="columns" style="font-size:19px;">
+				<center>Home</center>
+				<center>Load dataset</center>
+				<center>Save report</center>
+
+			</div>
+		</div>
+	</div>
+</head>
+
+<div class = "main">
+	<div class="columns">
+		<div class="rows">
+			<div id="main_chart" style="width:100%;height:min-content;padding-top:10px;margin-bottom:0px;"></div>
+			<div class="columns" style="font-size:17px;vertical-align:middle;line-height:32px;margin-top:0px;margin-bottom:0px;margin:auto;">
+				<div style="width:25px;height:25px;background:#181C43;"></div>
+				Abundance
+				<div style="width:25px;height:25px;background:#B23727"></div>
+				Richness
+				<div style="width:25px;height:25px;background:#A8C1CB"></div>
+				Shannon's diversity
+			</div>
+			<div id = "daterange" style="font-size:17px;text-align:center;padding-bottom:10px;"></div>
+			<center style="font-size:19px;" id="caption">
+					
+			</center>
+		</div>
+		<div class="rows">
+			<div>
+				<p>Example data dashboard. Click and drag on the chart to filter data to specific time intervals.</p>
+				<p>Double click to return to the full dataset.</p>
+				<p>Visitation patterns for specific taxa can be selected below (Note that estimates become less accurate for rare taxa)</p>
+				<select id="selectButton"></select>
+				<p>More specific analyses may be selected from the modules below:</p>
+			</div>
+			<div style="border:2px solid #cccccc; height:100%;margin:10px;padding:5px;border-radius:15px;">
+				Modules
+				<div class="rows">
+					
+					<div class="columns" style="background:#feefd3;">
+						<div style="width:50%;">
+							Summary statistics
+						</div>
+						<div class="rows" style="width:25%;">
+							<button id="ss_include">Include</button>
+						</div>
+						<div class="rows" style="width:25%;">
+						</div>
+						<div class="rows" style="width:25%;">
+							<button id="ss_orders">Compare orders</button>
+							<button id="ss_habitats">Compare habitats</button>
+						</div>
+					</div>
+					<div class="columns" style="background:#feefd3;">
+						<div style="width:50%;">
+							Change across habitats
+						</div>
+						<div class="rows" style="width:25%;">
+							<button id="dh_include">Include</button>
+						</div>
+
+						<div class="rows" style="width:25%;">
+							<button id="dh_div">Diversity metrics</button>
+							<button id="dh_mass">Biomass metrics</button>
+						</div>
+						<div class="rows" style="width:25%;">
+						</div>
+					</div>
+					<div class="columns" style="background:#feefd3;">
+						<div style="width:50%;">
+							Change over time
+						</div>
+						<div class="rows" style="width:25%;">
+							<button id="dt_days">By day of year</button>
+							<button id="dt_hours">By hour of day</button>
+						</div>
+
+						<div class="rows" style="width:25%;">
+							<button id="dt_div">Diversity metrics</button>
+							<button id="dt_mass">Biomass metrics</button>
+						</div>
+						<div class="rows" style="width:25%;">
+							<button id="dt_habitats">Compare habitats</button>
+						</div>
+					</div>
+					<a href = "#report">
+						<div class="columns" style="font-size:17px;;line-height:50px;height:50px;">
+							<img style="width:44px;height:44px" src="down_arrow.png"></img>View Report
+						</div>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<hr style="width:90%;color:#cccccc">
+
+<div class="rows" id="report">
+	<div class = "report_section" style="width:80%;" id="r_ss_include">
+		<div>
+			<iframe src="./assets/l1.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+		</div>
+		<div class = "report_section" style="width:100%;" id="r_ss_orders">
+			<iframe src="./assets/l2.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+		</div>
+		<div class = "report_section" style="width:100%;" id="r_ss_habitats">
+			<iframe src="./assets/l3.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+		</div>
+	</div>
+
+	<div class = "report_section" style="width:80%;" id="r_dh_include">
+		Change across habitats
+		<div class = "report_section" style="width:100%;" id="r_dh_div">
+			Diversity
+		</div>
+		<div class = "report_section" style="width:100%;" id="r_dh_mass">
+			Biomass
+		</div>
+	</div>
+
+	<div class = "report_section" style="width:80%;" id="r_dt_days">
+		Change over days
+		<div class = "report_section" style="width:100%;" id="r_dt_div1">
+			Diversity
+			<div class = "report_section" style="width:100%;" id="r_dt_habitats1">Habitats</div>
+		</div>
+		<div class = "report_section" style="width:100%;" id="r_dt_mass1">
+			Biomass
+			<div class = "report_section" style="width:100%;" id="r_dt_habitats2">Habitats</div>
+		</div>
+	</div>
+	<div class = "report_section" style="width:80%;" id="r_dt_hours">
+		Change over hours
+		<div class = "report_section" style="width:100%;" id="r_dt_div2">
+			Diversity
+			<div class = "report_section" style="width:100%;" id="r_dt_habitats3">Habitats</div>
+		</div>
+		<div class = "report_section" style="width:100%;" id="r_dt_mass2">
+			Biomass
+			<div class = "report_section" style="width:100%;" id="r_dt_habitats4">Habitats</div>
+		</div>
+	</div>
+
+</div>
+
+</body>
+
+<script>
+	document.getElementById("ss_include").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_ss_include").classList.toggle('pressed');})
+</script>
+
+<script>
+	document.getElementById("ss_orders").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_ss_orders").classList.toggle('pressed');})
+</script>
+<script>
+	document.getElementById("ss_habitats").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_ss_habitats").classList.toggle('pressed');})
+</script>
+
+
+<script>
+	document.getElementById("dh_include").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dh_include").classList.toggle('pressed');})
+</script>
+
+<script>
+	document.getElementById("dh_div").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dh_div").classList.toggle('pressed');})
+</script>
+<script>
+	document.getElementById("dh_mass").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dh_mass").classList.toggle('pressed');})
+</script>
+
+
+
+<script>
+	document.getElementById("dt_days").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dt_days").classList.toggle('pressed');})
+</script>
+
+<script>
+	document.getElementById("dt_div").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dt_div1").classList.toggle('pressed');
+		document.getElementById("r_dt_div2").classList.toggle('pressed');})
+</script>
+<script>
+	document.getElementById("dt_mass").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dt_mass1").classList.toggle('pressed');
+		document.getElementById("r_dt_mass2").classList.toggle('pressed');})
+</script>
+<script>
+	document.getElementById("dt_hours").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dt_hours").classList.toggle('pressed');})
+</script>
+
+<script>
+	document.getElementById("dt_habitats").addEventListener('click', function(e){
+		e.target.closest('button').classList.toggle('pressed');
+		document.getElementById("r_dt_habitats1").classList.toggle('pressed');
+		document.getElementById("r_dt_habitats2").classList.toggle('pressed');
+		document.getElementById("r_dt_habitats3").classList.toggle('pressed');
+		document.getElementById("r_dt_habitats4").classList.toggle('pressed');})
+</script>
+
+
+<script src="main_chart.js"></script>
