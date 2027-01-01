@@ -9,15 +9,10 @@ frame_sort=function(data,vars,...){
 
 study_data = read.csv('./data/example_data.csv')|>
   within({
-    time = as.POSIXct(time,format = '%Y:%m:%d %H:%M:%S')
+    time = as.POSIXct(time,format = '%Y-%m-%d %H:%M:%S')
     hour = hour(time)
-    yday = yday(time)})
- # merge(read.csv('../data/metadata_tiputini.csv'),by='camera')
-
-
-
-
-
+    yday = yday(time)
+    mass.s=mass.s/10})
 
 
 
@@ -101,98 +96,310 @@ cowplot::plot_grid(
   ggsave('./assets/ss_orders_figure.png',plot=_,width=10,height=7,scale=1,type='cairo-png');system2('open','./assets/ss_orders_figure.png')
 
 
+###diversity by habitat####
+averages = subset(study_data,order=="All insects")|>
+  aggregate(cbind(abnd,rich,shan)~habitat,mean,data=_)
 
-
-
-library(tidyr)
-
-pivot_longer(study_data, )
-ggplot(study_data,aes(habitat,abnd))+
-  geom_point(stat='summary')+
-  geom_errorbar(stat='summary')
-
-
-
-
-
-
-
-
-
-
-tip = sttidyrtip = study_data = read.csv('../data/metrics_tiputini.csv')|>
-  within({
-    time = as.POSIXct(time,format = '%Y:%m:%d %H:%M:%S')
-    hour = hour(time)
-    yday = yday(time)})|>
-  merge(read.csv('../data/metadata_tiputini.csv'),by='camera')
-
+l4 = c()
+responses = c('abnd'='Abundance','rich'='Richness','shan'="Shannon's diversity")
+for(res in names(responses)){
+  response = responses[res]
   
-yan = read.csv('../data/metrics_yanayacu.csv')|>
+  sub = subset(study_data,order=="All insects")
+  model = lm(sub[,res]~habitat,data=sub)
+  s1 = summary.aov(model)
+  
+  p1 = s1[[1]]$`Pr(>F)`[1]<0.05
+  
+  parameters = coef(summary(model))
+  
+  
+  if(p1){
+    l4 = c(l4,glue("<h3>{response}</h3>{response} differed across Habitat. {response} averaged "))
+    
+    for(av in 1:nrow(averages)){
+      if(av<nrow(averages)){l4 = c(l4,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
+      else{l4 = c(l4,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}
+    
+    intercept = unique(study_data$habitat)[1]
+    row.names(parameters) = gsub('habitat','',row.names(parameters))
+    
+    check = parameters[-1,]
+    check = check[check[,4]<0.05,]
+    
+    if(!is.null(nrow(check))){
+      ratio = round(100*check[,1]/parameters[1,1],1)}
+    else{
+      ratio = round(100*check[1]/parameters[1,1],1)
+      names(ratio) = row.names(parameters[-1,])[parameters[-1,4]<0.05]}
+    
+    for(r in 1:length(ratio)){
+      l4 = c(l4,glue('{response} was {ratio[r]}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
+  
+  if(any(parameters[-1,4]>0.05)){l4 = c(l4,glue('There were no other significant differences. '))}
+  }
+  else{
+    l4 = c(l4,glue('<h3>{response}</h3>{response} did not vary across Habitat. {response} averaged '))
+    
+    for(av in 1:nrow(averages)){
+      if(av<nrow(averages)){l4 = c(l4,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
+      else{l4 = c(l4,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}}}
+
+paste(l4,collapse = '')|>
+  cat(file='./assets/l4.html')
+
+
+####biomass by habitat####
+averages = subset(study_data,order=="All insects")|>
+  aggregate(cbind(mass.m,mass.s)~habitat,mean,data=_)
+
+l5 = c()
+responses = c('mass.m'='Arthropod size','mass.s'='Total estimated biomass')
+for(res in names(responses)){
+  response = responses[res]
+  
+  sub = subset(study_data,order=="All insects")
+  model = lm(sub[,res]~habitat,data=sub)
+  s1 = summary.aov(model)
+  
+  p1 = s1[[1]]$`Pr(>F)`[1]<0.05
+  
+  parameters = coef(summary(model))
+  
+  
+  if(p1){
+    l5 = c(l5,glue("<h3>{response}</h3>{response} differed across Habitat. {response} averaged "))
+    
+    for(av in 1:nrow(averages)){
+      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
+      else{l5 = c(l5,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}
+    
+    intercept = unique(study_data$habitat)[1]
+    row.names(parameters) = gsub('habitat','',row.names(parameters))
+    
+    check = parameters[-1,]
+    check = check[check[,4]<0.05,]
+    
+    if(!is.null(nrow(check))){
+      ratio = round(100*check[,1]/parameters[1,1],1)}
+    else{
+      ratio = round(100*check[1]/parameters[1,1],1)
+      names(ratio) = row.names(parameters[-1,])[parameters[-1,4]<0.05]}
+    
+    
+    
+    for(r in 1:length(ratio)){
+      l5 = c(l5,glue('{response} was {ratio[r]}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
+  
+  if(any(parameters[-1,4]>0.05)){l5 = c(l5,glue('There were no other significant differences. '))}
+  }
+  else{
+    l5 = c(l5,glue('<h3>{response}</h3>{response} did not vary across Habitat. {response} averaged '))
+    
+    for(av in 1:nrow(averages)){
+      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
+      else{l5 = c(l5,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}}}
+
+paste(l5,collapse = '')|>
+  cat(file='./assets/l5.html')
+
+
+
+pal = c("#181C43","#B23727","#A8C1CB")
+
+subset(study_data[c('order','abnd','rich','shan','habitat')],,select=-order)|>
+  pivot_longer(!habitat)|>
+  ggplot(aes(habitat,value,color=name,fill=name))+
+  geom_errorbar(stat='summary',width=.5,linewidth = 2,key_glyph = draw_key_rect,position=position_dodge(width=.5))+
+  geom_point(stat='summary',size=4,pch=21,color='black',position=position_dodge(width=.5))+
+  ylab("Metric value")+
+  xlab('Habitat')+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
+
+subset(study_data[c('order','mass.m','mass.s','habitat')],order=="All insects",select=-order)|>
+  pivot_longer(!habitat)|>
+  ggplot(aes(habitat,value,color=name,fill=name))+
+  geom_errorbar(stat='summary',width=.5,linewidth = 2,key_glyph = draw_key_rect,position=position_dodge(width=.5))+
+  geom_point(stat='summary',size=4,pch=21,color='black',position=position_dodge(width=.5))+
+  ylab("Metric value")+
+  xlab('Habitat')+
+  site_theme+
+  scale_y_log10()+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
+
+
+subset(study_data[c('order','abnd','rich','shan','yday')],order=="All insects",select=-order)|>
+  pivot_longer(!c(yday))|>
+  ggplot(aes(yday,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
+  geom_line(stat='summary',alpha=.3,key_glyph = draw_key_rect)+
+  geom_smooth(method=lm,linewidth=2,key_glyph = draw_key_rect)+
+  ylab("Relative metric value")+
+  xlab('Sample date')+
+  scale_y_continuous(breaks=NULL)+
+   site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
+
+subset(study_data[c('order','mass.m','mass.s','yday')],order=="All insects",select=-order)|>
+  pivot_longer(!c(yday))|>
+  ggplot(aes(yday,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
+  geom_line(stat='summary',alpha=.3,key_glyph = draw_key_rect)+
+  geom_smooth(method=lm,linewidth=2,key_glyph = draw_key_rect)+
+  ylab("Relative metric value")+
+  xlab('Sample date')+
+  scale_y_continuous(breaks=NULL)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
+
+
+
+
+subset(study_data[c('time','order','abnd','rich','shan','habitat','yday')],order=="All insects",select=-order)|>
+  transform(yday = lubridate::floor_date(time,'days'))|>
+  subset(select=-time)|>
+  pivot_longer(!c(habitat,yday))|>
+  ggplot(aes(yday,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
+  geom_line(stat='summary',alpha=.3,key_glyph = draw_key_rect)+
+    geom_smooth(method=lm,linewidth=2,key_glyph = draw_key_rect)+
+  ylab("Relative metric value")+
+  xlab('Sample date')+
+  scale_y_continuous(breaks=NULL)+
+    facet_grid(.~habitat)+
+    site_theme+
+    theme(legend.position = 'bottom')+
+    guides(fill='none')+
+    labs(color='')+
+    scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
+    scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
+
+subset(study_data[c('order','mass.m','mass.s','time','habitat')],order=="All insects",select=-order)|>
+  transform(yday = lubridate::floor_date(time,'days'))|>
+  subset(select=-time)|>
+  pivot_longer(!c(habitat,yday))|>
+  ggplot(aes(yday,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
+  geom_line(stat='summary',alpha=.3,key_glyph = draw_key_rect)+
+  geom_smooth(method=lm,linewidth=2,key_glyph = draw_key_rect)+
+  ylab("Relative metric value")+
+  xlab('Sample date')+
+  scale_y_continuous(breaks=NULL)+
+  facet_grid(.~habitat)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
+
+
+
+subset(study_data[c('time','order','abnd','rich','shan')],order=="All insects",select=-order)|>
+  transform(hour = lubridate::hour(time))|>
+  subset(select=-time)|>
+  pivot_longer(!c(hour))|>
   within({
-    path=image
-    mass.m=NA
-    mass.s=NA
-    time = as.POSIXct(time)
-    hour = hour(time)
-    yday = yday(time)})
-
-yan=subset(yan,order%in%unique(tip$order))
-
-
-for(o in unique(yan$order)){
-  sub=subset(tip,order==o)
-  yan$mass.m[yan$order==o] = sample(sub$mass.m,sum(yan$order==o),replace=T)}
-
-yan$mass.s = yan$mass.m*yan$abnd
-yan = mutate(yan,mass.t=sum(mass.s[order!='All insects']),.by=image)
-yan$mass.s[yan$order=='All insects'] = yan$mass.t[yan$order=='All insects']
+    hour[hour<10]=hour[hour<10]+24
+    hour=hour-18})|>
+  subset(hour>0)|>
+  ggplot(aes(hour,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=1,key_glyph = draw_key_rect,pch=21,color='white',size=5)+
+  geom_line(stat='summary',alpha=1,key_glyph = draw_key_rect,linewidth=2)+
+  ylab("Relative metric value")+
+  xlab('Hours after sundown')+
+  scale_y_continuous(breaks=NULL)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
 
 
-yan = yan[order(yan$order),]
-yan$order=factor(yan$order,levels=rev(unique(yan$order)))
-yan$date = yan$time
-
-write.csv(yan,'example_data.csv',row.names = F)
-
-toagg = yan[c('abnd','rich','shan','date','order')]
-
-e = expand.grid(date=unique(toagg$date),order=unique(toagg$order))|>
-  transform(abnd=0,rich=0,shan=0)
-
-a=rbind(toagg,e)|>
-  summarise(abnd=max(abnd),rich=max(rich),shan=max(shan),.by=c(order,date))
-
-a=a[order(a$date),]
-
-agg = transform(a,date=as.POSIXct(floor(as.numeric(date)/3600*4)/4*3600))|>
-summarise(
-          abnd=mean(abnd),
-          rich=mean(rich),
-          shan=mean(shan),.by=c(date,order))|>
-  within({lubridate::second(date)=1})|>
-  pivot_longer(-c(date,order))
-
-agg$order = reorder(agg$order,agg$value,decreasing = T)
-agg = agg[order(agg$order),]
-
-write.csv(agg,'C:/Users/Ari/Documents/scripts/AriGrele.github.io/LL examples/assets/test.csv',row.names = F)
-
-library(ggplot2)
-agg|>
-ggplot(aes(date,value,color=name))+
-  geom_point(stat='summary')+
-  facet_wrap(.~reorder(order,value),scales='free')
+subset(study_data[c('order','mass.m','mass.s','time')],order=="All insects",select=-order)|>
+  transform(hour = lubridate::hour(time))|>
+  subset(select=-time)|>
+  pivot_longer(!c(hour))|>
+  within({
+    hour[hour<10]=hour[hour<10]+24
+    hour=hour-18})|>
+  subset(hour>0)|>
+  ggplot(aes(hour,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=1,key_glyph = draw_key_rect,pch=21,color='white',size=5)+
+  geom_line(stat='summary',alpha=1,key_glyph = draw_key_rect,linewidth=2)+
+  ylab("Relative metric value")+
+  xlab('Hours after sundown')+
+  scale_y_continuous(breaks=NULL)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
 
 
-summarise(a, 
-          abnd=mean(abnd),
-          rich=mean(rich),
-          shan=mean(shan),.by=c(date,order))|>
-  within({lubridate::second(date)=1})|>
-  pivot_longer(-c(date,order))->q
+subset(study_data[c('time','order','abnd','rich','shan','habitat')],order=="All insects",select=-order)|>
+  transform(hour = lubridate::hour(time))|>
+  subset(select=-time)|>
+  pivot_longer(!c(habitat,hour))|>
+  within({
+    hour[hour<10]=hour[hour<10]+24
+    hour=hour-18})|>
+  subset(hour>0)|>
+  ggplot(aes(hour,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=1,key_glyph = draw_key_rect,pch=21,color='white',size=5)+
+  geom_line(stat='summary',alpha=1,key_glyph = draw_key_rect,linewidth=2)+
+  ylab("Relative metric value")+
+  xlab('Hours after sundown')+
+  scale_y_continuous(breaks=NULL)+
+  facet_grid(.~habitat)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
 
 
+subset(study_data[c('order','mass.m','mass.s','time','habitat')],order=="All insects",select=-order)|>
+  transform(hour = lubridate::hour(time))|>
+  subset(select=-time)|>
+  pivot_longer(!c(habitat,hour))|>
+  within({
+    hour[hour<10]=hour[hour<10]+24
+    hour=hour-18})|>
+  subset(hour>0)|>
+  ggplot(aes(hour,value,color=name,fill=name))+
+  geom_point(stat='summary',alpha=1,key_glyph = draw_key_rect,pch=21,color='white',size=5)+
+  geom_line(stat='summary',alpha=1,key_glyph = draw_key_rect,linewidth=2)+
+  ylab("Relative metric value")+
+  xlab('Hours after sundown')+
+  scale_y_continuous(breaks=NULL)+
+  facet_grid(.~habitat)+
+  site_theme+
+  theme(legend.position = 'bottom')+
+  guides(fill='none')+
+  labs(color='')+
+  scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
 
 
 
