@@ -13,7 +13,7 @@ body{font-family: Roboto Condensed, sans-serif;}
 	margin:auto;
 	max-width:1400px;}
 
-.main iframe{
+.report_section iframe{
 	border:none;
 	width:100%;
 	height:100%;}
@@ -115,7 +115,8 @@ button.pressed {
 	margin-top:40px;
 	margin-left:auto;
 	margin-right:auto;
-	display:none}
+//	display:none
+}
 
 .report_section.pressed{
 	display:block
@@ -242,8 +243,11 @@ a:hover {
 			<iframe src="./assets/l1.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
 		</div>
 		<div class = "report_section" style="width:100%;" id="r_ss_orders">
+<div class="columns">
 			<iframe src="./assets/l2.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
-		</div>
+			<img src="./assets/figure1.png" style="width:100%;"></img>		
+</div>
+</div>
 		<div class = "report_section" style="width:100%;" id="r_ss_habitats">
 			<iframe src="./assets/l3.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
 		</div>
@@ -290,64 +294,45 @@ a:hover {
 	document.getElementById("ss_include").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_ss_include").classList.toggle('pressed');})
-</script>
 
-<script>
 	document.getElementById("ss_orders").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_ss_orders").classList.toggle('pressed');})
-</script>
-<script>
+
 	document.getElementById("ss_habitats").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_ss_habitats").classList.toggle('pressed');})
-</script>
 
-
-<script>
 	document.getElementById("dh_include").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dh_include").classList.toggle('pressed');})
-</script>
 
-<script>
 	document.getElementById("dh_div").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dh_div").classList.toggle('pressed');})
-</script>
-<script>
+
 	document.getElementById("dh_mass").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dh_mass").classList.toggle('pressed');})
-</script>
 
-
-
-<script>
 	document.getElementById("dt_days").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dt_days").classList.toggle('pressed');})
-</script>
 
-<script>
 	document.getElementById("dt_div").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dt_div1").classList.toggle('pressed');
 		document.getElementById("r_dt_div2").classList.toggle('pressed');})
-</script>
-<script>
+
 	document.getElementById("dt_mass").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dt_mass1").classList.toggle('pressed');
 		document.getElementById("r_dt_mass2").classList.toggle('pressed');})
-</script>
-<script>
+
 	document.getElementById("dt_hours").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dt_hours").classList.toggle('pressed');})
-</script>
 
-<script>
 	document.getElementById("dt_habitats").addEventListener('click', function(e){
 		e.target.closest('button').classList.toggle('pressed');
 		document.getElementById("r_dt_habitats1").classList.toggle('pressed');
