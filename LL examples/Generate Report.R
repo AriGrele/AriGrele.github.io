@@ -173,8 +173,8 @@ for(res in names(responses)){
     l5 = c(l5,glue("<h3>{response}</h3>{response} differed across Habitat. {response} averaged "))
     
     for(av in 1:nrow(averages)){
-      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
-      else{l5 = c(l5,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}
+      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],2)} in {averages$habitat[av]}, '))}
+      else{l5 = c(l5,glue('and {round(averages[av,res],2)} in {averages$habitat[av]}. '))}}
     
     intercept = unique(study_data$habitat)[1]
     row.names(parameters) = gsub('habitat','',row.names(parameters))
