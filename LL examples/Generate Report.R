@@ -57,7 +57,7 @@ if(nrow(l2)>5){
 
 glue('<div class="interior">Across the {l1[1]} images analyzed, a total estimated {l1[2]} insects were observed, with an average of {l1[3]} insects per image and {l1[4]} species per image.</div>')|>
   cat(file='./assets/l1.html')
-glue('<div class="interior">{paste(l2.5,collapse="")} {paste(l3.5,collapse="")}</div>')|>
+glue('<div class="interior"><h3>Arthropod orders</h3>{paste(l2.5,collapse="")} {paste(l3.5,collapse="")}</div>')|>
   cat(file='./assets/l2.html')
 
 
@@ -207,7 +207,7 @@ paste(c('<div class="interior">',l5,'</div>'),collapse = '')|>
 
 pal = c("#181C43","#B23727","#A8C1CB")
 
-subset(study_data[c('order','abnd','rich','shan','habitat')],,select=-order)|>
+(subset(study_data[c('order','abnd','rich','shan','habitat')],,select=-order)|>
   pivot_longer(!habitat)|>
   ggplot(aes(habitat,value,color=name,fill=name))+
   geom_errorbar(stat='summary',width=.5,linewidth = 2,key_glyph = draw_key_rect,position=position_dodge(width=.5))+
@@ -219,9 +219,11 @@ subset(study_data[c('order','abnd','rich','shan','habitat')],,select=-order)|>
   guides(fill='none')+
   labs(color='')+
   scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
-  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity")))|>
+  ggsave('./assets/dh_diversity_figure.png',plot=_,width=7,height=7,scale=1,type='cairo-png');system2('open','./assets/dh_diversity_figure.png')
 
-subset(study_data[c('order','mass.m','mass.s','habitat')],order=="All insects",select=-order)|>
+
+(subset(study_data[c('order','mass.m','mass.s','habitat')],order=="All insects",select=-order)|>
   pivot_longer(!habitat)|>
   ggplot(aes(habitat,value,color=name,fill=name))+
   geom_errorbar(stat='summary',width=.5,linewidth = 2,key_glyph = draw_key_rect,position=position_dodge(width=.5))+
@@ -234,7 +236,9 @@ subset(study_data[c('order','mass.m','mass.s','habitat')],order=="All insects",s
   guides(fill='none')+
   labs(color='')+
   scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
-  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass')))|>
+  ggsave('./assets/dh_biomass_figure.png',plot=_,width=7,height=7,scale=1,type='cairo-png');system2('open','./assets/dh_biomass_figure.png')
+
 
 
 subset(study_data[c('order','abnd','rich','shan','yday')],order=="All insects",select=-order)|>
