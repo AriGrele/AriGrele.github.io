@@ -199,8 +199,8 @@ for(res in names(responses)){
     l5 = c(l5,glue('<h3>{response}</h3>{response} did not vary across Habitat. {response} averaged '))
     
     for(av in 1:nrow(averages)){
-      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
-      else{l5 = c(l5,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}}}
+      if(av<nrow(averages)){l5 = c(l5,glue('{round(averages[av,res],2)} in {averages$habitat[av]}, '))}
+      else{l5 = c(l5,glue('and {round(averages[av,res],2)} in {averages$habitat[av]}. '))}}}}
 
 paste(c('<div class="interior">',l5,'</div>'),collapse = '')|>
   cat(file='./assets/l5.html')
