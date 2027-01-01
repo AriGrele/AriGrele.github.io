@@ -136,7 +136,7 @@ for(res in names(responses)){
       names(ratio) = row.names(parameters[-1,])[parameters[-1,4]<0.05]}
     
     for(r in 1:length(ratio)){
-      l4 = c(l4,glue('{response} was {ratio[r]}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
+      l4 = c(l4,glue('{response} was {abs(ratio[r])}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
   
   if(any(parameters[-1,4]>0.05)){l4 = c(l4,glue('There were no other significant differences. '))}
   }
@@ -191,7 +191,7 @@ for(res in names(responses)){
     
     
     for(r in 1:length(ratio)){
-      l5 = c(l5,glue('{response} was {ratio[r]}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
+      l5 = c(l5,glue('{response} was {abs(ratio[r])}% {c("lower","higher")[(sign(ratio[r])+1)/2+1]} in {names(ratio)[r]} compared to {intercept}. '))}
   
   if(any(parameters[-1,4]>0.05)){l5 = c(l5,glue('There were no other significant differences. '))}
   }
@@ -246,10 +246,65 @@ pal = c("#181C43","#B23727","#A8C1CB")
 
 
 
+####diversity by day alone####
+l6=c()
+responses = c('abnd'='Abundance','rich'='Richness','shan'="Shannon's diversity")
+for(res in names(responses)){
+  response = responses[res]
+  
+  sub = subset(study_data,order=="All insects")
+  model = lm(sub[,res]~yday,data=sub)
+  s1 = summary.aov(model)
+  
+  p1 = s1[[1]]$`Pr(>F)`[1]<0.05
+  
+  parameters = coef(summary(model))
+  ndays = diff(range(sub$yday))
+  
+  ratio = round(100*(parameters[2,1]/parameters[1,1]),2)
+  final = round(ndays*100*(parameters[2,1]/parameters[1,1]),1)
+  
+  if(p1){
+    l6 = c(l6,glue("<h3>{response}</h3>{response} changed over the sampling period. "))
+    l6 = c(l6,glue('{response} {c("decreased","increased")[sign(ratio+1)/2+1]} {abs(ratio)}% per day for {ndays} days, with the end of the sampling period averaging {abs(final)}% {c("lower","higher")[sign(ratio+1)/2+1]} {response} than the begining'))}
+  else{
+    l6 = c(l6,glue("<h3>{response}</h3>{response} did not change over the sampling period. "))}
+  }
+
+paste(c('<div class="interior">',l6,'</div>'),collapse = '')|>
+  cat(file='./assets/l6.html')
+
+####biomass by day alone####
+l7=c()
+responses = c('mass.m'='Arthropod size','mass.s'='Total estimated biomass')
+for(res in names(responses)){
+  response = responses[res]
+  
+  sub = subset(study_data,order=="All insects")
+  model = lm(sub[,res]~yday,data=sub)
+  s1 = summary.aov(model)
+  
+  p1 = s1[[1]]$`Pr(>F)`[1]<0.05
+  
+  parameters = coef(summary(model))
+  ndays = diff(range(sub$yday))
+  
+  ratio = round(100*(parameters[2,1]/parameters[1,1]),2)
+  final = round(ndays*100*(parameters[2,1]/parameters[1,1]),1)
+  
+  if(p1){
+    l7 = c(l7,glue("<h3>{response}</h3>{response} changed over the sampling period. "))
+    l7 = c(l7,glue('{response} {c("decreased","increased")[sign(ratio+1)/2+1]} {abs(ratio)}% per day for {ndays} days, with the end of the sampling period averaging {abs(final)}% {c("lower","higher")[sign(ratio+1)/2+1]} {response} than the begining'))}
+  else{
+    l7 = c(l7,glue("<h3>{response}</h3>{response} did not change over the sampling period. "))}
+}
+
+paste(c('<div class="interior">',l7,'</div>'),collapse = '')|>
+  cat(file='./assets/l7.html')
 
 
-
-subset(study_data[c('order','abnd','rich','shan','yday')],order=="All insects",select=-order)|>
+  
+(subset(study_data[c('order','abnd','rich','shan','yday')],order=="All insects",select=-order)|>
   pivot_longer(!c(yday))|>
   ggplot(aes(yday,value,color=name,fill=name))+
   geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
@@ -263,9 +318,11 @@ subset(study_data[c('order','abnd','rich','shan','yday')],order=="All insects",s
   guides(fill='none')+
   labs(color='')+
   scale_color_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))+
-  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity"))
+  scale_fill_manual(values=pal,breaks=c('abnd','rich','shan'),labels=c('Abundance','Richness',"Shannon's diversity")))|>
+  ggsave('./assets/dt_diversity_figure.png',plot=_,width=7,height=7,scale=1,type='cairo-png');system2('open','./assets/dt_diversity_figure.png')
 
-subset(study_data[c('order','mass.m','mass.s','yday')],order=="All insects",select=-order)|>
+
+(subset(study_data[c('order','mass.m','mass.s','yday')],order=="All insects",select=-order)|>
   pivot_longer(!c(yday))|>
   ggplot(aes(yday,value,color=name,fill=name))+
   geom_point(stat='summary',alpha=.3,key_glyph = draw_key_rect,pch=21,color='white',size=3)+
@@ -279,7 +336,9 @@ subset(study_data[c('order','mass.m','mass.s','yday')],order=="All insects",sele
   guides(fill='none')+
   labs(color='')+
   scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
-  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))
+  scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass')))|>
+  ggsave('./assets/dt_biomass_figure.png',plot=_,width=7,height=7,scale=1,type='cairo-png');system2('open','./assets/dt_biomass_figure.png')
+
 
 
 

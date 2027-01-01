@@ -126,6 +126,7 @@ button.pressed {
 	width:100% !important;
 	margin-top:auto !important;
 	margin-bottom:auto !important;
+	margin-right:30px !important;
 	line-height: 1.5;
 }
 
@@ -279,13 +280,21 @@ a:hover {
 	</div>
 
 	<div class = "report_section" style="width:80%;" id="r_dt_days">
-		Change over days
+		<h2>Change over days</h2>
 		<div class = "report_section" style="width:100%;" id="r_dt_div1">
-			Diversity
+			
+			<div class="columns">
+				<iframe src="./assets/l6.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+				<img src="./assets/dt_diversity_figure.png" style="width:100%;margin-top: auto;margin-bottom: auto;"></img>	
+			</div>
 			<div class = "report_section" style="width:100%;" id="r_dt_habitats1">Habitats</div>
 		</div>
 		<div class = "report_section" style="width:100%;" id="r_dt_mass1">
-			Biomass
+			
+			<div class="columns">
+				<iframe src="./assets/l7.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
+				<img src="./assets/dt_biomass_figure.png" style="width:100%;margin-top: auto;margin-bottom: auto;"></img>	
+			</div>
 			<div class = "report_section" style="width:100%;" id="r_dt_habitats2">Habitats</div>
 		</div>
 	</div>
