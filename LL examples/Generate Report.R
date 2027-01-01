@@ -145,7 +145,7 @@ for(res in names(responses)){
       if(av<nrow(averages)){l4 = c(l4,glue('{round(averages[av,res],1)} in {averages$habitat[av]}, '))}
       else{l4 = c(l4,glue('and {round(averages[av,res],1)} in {averages$habitat[av]}. '))}}}}
 
-paste(c('<div class="interior>',l4,'</div>'),collapse = '')|>
+paste(c('<div class="interior">',l4,'</div>'),collapse = '')|>
   cat(file='./assets/l4.html')
 
 
