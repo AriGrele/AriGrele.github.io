@@ -12,7 +12,9 @@ study_data = read.csv('./data/example_data.csv')|>
     time = as.POSIXct(time,format = '%Y-%m-%d %H:%M:%S')
     hour = hour(time)
     yday = yday(time)
-    mass.s=mass.s/10})
+    mass.m=as.numeric(scale(mass.m,center=F))
+    mass.s=as.numeric(scale(mass.s,center=F))
+    })
 
 
 
@@ -207,7 +209,7 @@ paste(c('<div class="interior">',l5,'</div>'),collapse = '')|>
 
 pal = c("#181C43","#B23727","#A8C1CB")
 
-(subset(study_data[c('order','abnd','rich','shan','habitat')],,select=-order)|>
+(subset(study_data[c('order','abnd','rich','shan','habitat')],order=="All insects",select=-order)|>
   pivot_longer(!habitat)|>
   ggplot(aes(habitat,value,color=name,fill=name))+
   geom_errorbar(stat='summary',width=.5,linewidth = 2,key_glyph = draw_key_rect,position=position_dodge(width=.5))+
@@ -231,13 +233,19 @@ pal = c("#181C43","#B23727","#A8C1CB")
   ylab("Metric value")+
   xlab('Habitat')+
   site_theme+
-  scale_y_log10()+
   theme(legend.position = 'bottom')+
   guides(fill='none')+
   labs(color='')+
   scale_color_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass'))+
   scale_fill_manual(values=pal,breaks=c('mass.m','mass.s'),labels=c('Insect size','Total biomass')))|>
   ggsave('./assets/dh_biomass_figure.png',plot=_,width=7,height=7,scale=1,type='cairo-png');system2('open','./assets/dh_biomass_figure.png')
+
+
+
+
+
+
+
 
 
 
