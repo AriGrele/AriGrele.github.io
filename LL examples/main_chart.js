@@ -27,7 +27,7 @@ var svg = d3.select("#main_chart")
     .attr("transform", "translate(30,10)");
 
 //Read the data
-d3.csv("https://raw.githubusercontent.com/AriGrele/AriGrele.github.io/refs/heads/master/LL%20examples/assets/test.csv",
+d3.csv("https://raw.githubusercontent.com/AriGrele/AriGrele.github.io/refs/heads/master/LL%20examples/assets/example_dataset.csv",
 
   
 
