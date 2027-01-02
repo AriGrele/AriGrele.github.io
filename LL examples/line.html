@@ -246,8 +246,12 @@ a:hover {
 <div class="rows" id="report">
 	<div class = "report_section" style="width:80%;display:block;">
 		<h1>Biodiversity report</h1>
+		<p>This report has been automatically populated with statistics from the currently selected dataset. These results do not include data cleaning, filtering, or experiment specific anayses, and as such should be considered preliminary and subject to change.</p>
+		<p> Only significant (P < 0.05) results are reported, but note that even significant results may not be biologially relevant and should be interpreted in the context of the experimental design. </p>
+		<p>Insect size and biomass are estimated based on square pixel area of insects in images, which correlates strongly with actual biomass. Here these are reported as scaled (Z-transformed without centering) values in units of standard deviations.</p>
 	</div>
 	<div class = "report_section" style="width:80%;" id="r_ss_include">
+		<hr style="width:60%;color:#cccccc">
 		<h2>Summary statistics</h2>
 		<div>
 			<iframe src="./assets/l1.html" onload="this.before(...(this.contentWindow.document.body||this.contentWindow.document).children);this.remove()"></iframe>
@@ -262,6 +266,7 @@ a:hover {
 	</div>
 
 	<div class = "report_section" style="width:80%;" id="r_dh_include">
+		<hr style="width:60%;color:#cccccc">
 		<h2>Change across habitats</h2>
 		<div class = "report_section" style="width:100%;" id="r_dh_div">
 			<div class="columns">
@@ -278,6 +283,7 @@ a:hover {
 	</div>
 
 	<div class = "report_section" style="width:80%;" id="r_dt_days">
+		<hr style="width:60%;color:#cccccc">
 		<h2>Change over days</h2>
 		<div class = "report_section" style="width:100%;" id="r_dt_div1">
 			

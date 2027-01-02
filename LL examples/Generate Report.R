@@ -57,7 +57,7 @@ if(nrow(l2)>5){
   l3.5=c(l3.5,glue('with an additional {nrow(l3)-5} orders comprising the remaining {sum(l3$abnd[6:nrow(l3)])}% of biomass.'))}
 
 
-glue('<div class="interior">Across the {l1[1]} images analyzed, a total estimated {l1[2]} insects were observed, with an average of {l1[3]} insects per image and {l1[4]} species per image.</div>')|>
+glue('<div class="interior">Across the {l1[1]} images analyzed, a total estimated {l1[2]} insects were detected, with an average of {l1[3]} insects per image and {l1[4]} species per image.</div>')|>
   cat(file='./assets/l1.html')
 glue('<div class="interior"><h3>Arthropod orders</h3>{paste(l2.5,collapse="")} {paste(l3.5,collapse="")}</div>')|>
   cat(file='./assets/l2.html')
